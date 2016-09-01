@@ -54,7 +54,22 @@ From v9.09, Password Manager supports small binary file storage along with an ac
 + If the hacker gets Password_0, he still needs password_1 to map the pseudo password to the real password. But he can get your account name at this time. (Password_1 contains more information than password_0 thus whatever extra information the attacker inputs, the passwords on screen will look like true passwords. It's hard to verify whether the Password_1 is correct.)
 + If the hacker gets Password_0 and knows one of your real password. Since the mapping ALPHABET is different account by account (it's related to account name), he can't get the mapping for other accounts. The Password_1 will be hashed with PBKDF2, iteration 500 before mapping. If he decides to enumerate Password_1, every try costs 2s in Chrome.
 + If the hacker gets access to your login password, or web browser.....SO ONLY OPEN PASSWORD MANAGER IN TRUSTED DEVICES AND USE STRONG LOGIN PASSWORD!  
-
+  
+##About Password_1    
++ Password_1 contains all information in your login password, part of which is not involved in server-side authentication.
++ Any information for the above part (I(Password_1) - I(Password_0)) will not be uploaded to server.
++ Using wrong login password might be able to login (as long as Password_0 induced is the same with the correct one), but will see incorrect passwords (very different from the correct ones). But the design of password_0 calculation ensures that incorrect login passwords by mistake won't log you in (For two passwords that can both log in, they'll differ at least for 4 characters). So only attackers that enumerate your login passwords might run into this case.
++ Change the extra information in Password_1 actually changes the pseudo-passwords.
++ Except that the user sees completely different passwords on screen, inputing wrong login password that happens to generate the correct password_0 won't cause any errors. And since all passwords uses alphabet-based confusion, it's hard to tell whether the password is correct directly.   
+  
+##Performance  
++ The Login phase cost a lot of time because all keys need to be generated then. If the password is correct, it costs 4 seconds to login in Chrome (Intel i5) and 7 seconds on iPhone 6. If the password is incorrect, it takes 3 seconds for Chrome to know it's incorrect and show an alert.
++ Add a new account or click to show passwords won't take long since all keys are generated. On iPhone 6, they take up to 1 second.
++ Delete an account or refresh with a random password will finish instantly. (Trick: We don't care mapping at all when refresh. The password will be random anyway)
++ Change login password takes long time -> TIME = Login_Time + Click_To_Show_Time * Account_Number
++ Recover backup files takes long time (similar to [change login password])
++ *Only change login password and do recovery on a good computer to save time!*
+  
 ##Other
 + Kick out client after sometime of no action (done by JavaScript)  
 + Kick out client after sometime of no interaction with server (done by server)  
