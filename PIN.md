@@ -15,9 +15,10 @@ After login, click `Set PIN` on navbar, input your PIN and click `Set/Reset`
 ##Change PIN  
 After login, click `Set PIN` on navbar, input your new PIN and click `Set/Reset`  
 
-##Delete PIN  
-###Delete PIN set on this device
+##Delete PIN   
+###Delete PIN set on this device  
 + After login, click `Set PIN` on navbar, click `Delete PIN`.  
-+ Before login, at the PIN login window, click `Delete PIN`.    
-###Delete PIN set on other devices  
++ Before login, at the PIN login window, click `Delete PIN`.     
+  
+###Delete PIN set on other devices    
 Go to `Settings -> Account Activity` after login. Under `trusted device` section, find the device you want to disable PIN, click `Untrust this device`
