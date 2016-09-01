@@ -10,7 +10,7 @@ If you are from some other password managers, you can import CSV files into Pass
 After you create an account, it will show up in the main table. You can click the wrench icon after the account name to edit the account or delete it.  
   
 ##Change login password  
-It's easy to change your login password to password manager and we encourage you to do it frequently. Click `Settings -> Change Password` in navbar, and input your old and new password. Remember to do this in a good computer instead of smart phone since it takes CPU calculation power.   
+It's easy to change your login password to password manager and we encourage you to do it frequently. Click `Settings -> Change Password` in navbar, and input your old and new password. Remember to do this in a good computer instead of smart phone since [it takes CPU calculation power](https://github.com/zeruniverse/Password-Manager/wiki/Mechanism#performance).   
   
 ##Migrate your passwords to other password managers  
 You can simply export all your data except files as a CSV file. Just click `Settings -> Export CSV`  
