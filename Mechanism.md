@@ -53,4 +53,9 @@ From v9.09, Password Manager supports small binary file storage along with an ac
 + In chrome, it cost 2s to generate Login Signature from password_0. So it's hard to enumerate password_0
 + If the hacker gets Password_0, he still needs password_1 to map the pseudo password to the real password. But he can get your account name at this time. (Password_1 contains more information than password_0 thus whatever extra information the attacker inputs, the passwords on screen will look like true passwords. It's hard to verify whether the Password_1 is correct.)
 + If the hacker gets Password_0 and knows one of your real password. Since the mapping ALPHABET is different account by account (it's related to account name), he can't get the mapping for other accounts. The Password_1 will be hashed with PBKDF2, iteration 500 before mapping. If he decides to enumerate Password_1, every try costs 2s in Chrome.
-+ If the hacker gets access to your login password, or web browser.....SO ONLY OPEN PASSWORD MANAGER IN TRUSTED DEVICES AND USE STRONG LOGIN PASSWORD!
++ If the hacker gets access to your login password, or web browser.....SO ONLY OPEN PASSWORD MANAGER IN TRUSTED DEVICES AND USE STRONG LOGIN PASSWORD!  
+
+##Other
++ Kick out client after sometime of no action (done by JavaScript)  
++ Kick out client after sometime of no interaction with server (done by server)  
++ Block account and IP address for certain time after too many error attempts
