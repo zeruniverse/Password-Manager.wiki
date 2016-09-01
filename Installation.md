@@ -1,4 +1,3 @@
-# Install Password-Manager
 1. Install PHP, MySQL (MariaDB) and WebServer(IIS, Apache or Nginx) in your server. Make sure PDO is supported
 2. Create a database in your MySQL server for this password manager
 3. Import ``initial.sql`` into that database
