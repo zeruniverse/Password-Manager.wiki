@@ -9,7 +9,7 @@ By repeating this, you can import all your accounts.
 If you are from some other password managers, you can [import CSV](https://github.com/zeruniverse/Password-Manager/wiki/Import#import-csv-file) files into Password-Manager. This will make your life much easier.  
   
 ##Edit/Delete account  
-After you create an account, it will show up in the main table. You can click the wrench icon after the account name to edit the account or delete it.  
+After you create an account, it will show up in the main table. You can click the wrench icon following the account name to edit the account or delete it.  
   
 ##Change login password  
 It's easy to change your login password to password manager and we encourage you to do it frequently. Click `Settings -> Change Password` in navbar, and input your old and new password. Remember to do this in a good computer instead of smart phone since [it takes CPU calculation power](https://github.com/zeruniverse/Password-Manager/wiki/Mechanism#performance).   
