@@ -5,4 +5,7 @@ Files is a new feature introduced in v9.09. You can upload at most 1 file for ea
 3. Find `File` entry in the details window, click the up-arrow icon and upload your file from your computer. **If you already have a file for this account, uploading file again will overwrite the old file.**  
   
 ##Download  
-Similar to above, if you have uploaded a file, you'll see the file name in `File` entry in account details window. Clicking the file name will trig the download.
+Similar to above, if you have uploaded a file, you'll see the file name in `File` entry in account details window. Clicking the file name will trig the download.  
+  
+##Encryption  
+See [Mechanism](https://github.com/zeruniverse/Password-Manager/wiki/Mechanism#files)
