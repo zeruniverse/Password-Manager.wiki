@@ -1,4 +1,4 @@
 + On Safari Private mode, unable to login
-  + Caused by safari disabling localstorage in private mode. This bug can be fixed by disabling PIN in safari private mode and always check if localstorage is writable before writing into it. An easier fix would be telling users not to use private mode if JS codes can't write localstorage
+  + Safari private mode sets quota for both localstorage and sessionstorage 0 Bytes. As sessionstorage is very important to Password-Manager, this bug is hard to fix. Maybe what we can do is telling users not to use private mode on Safari.
 + Do not display unused fields in main table
   + We used to have this feature, but the old implementation is not compatible with current version
