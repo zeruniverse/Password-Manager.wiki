@@ -2,6 +2,7 @@
 2. Create a database in your MySQL server for this password manager
 3. Import ``initial.sql`` into that database
 4. Download ``src`` folder in this repository **from [newest Release](https://github.com/zeruniverse/Password-Manager/releases/latest)**, and edit ``src/function/config.php`` with your configuration (database and etc., see comments in this file)  
+   + Make sure you put $HOSTDOMAIN as https://example.com/ if your domain is example.com. Don't miss the last '/'. Otherwise, https://example.com.attacker.com/ can pass the check.
 5. Upload files in ``src`` folder to your web server, along with your edited `src/function/config.php`
 6. Though your login password won't be transmitted in the network, you still need to enable SSL if possible to avoid MIMA. Malicious JavaScript stealing password might be injected into the page if HTTP is used
 7. If you enabled file feature, make the maximal allowed packet size larger in `my.cnf` and `php.ini`. Don't forget to restart `mysqld` after editing `my.cnf`
