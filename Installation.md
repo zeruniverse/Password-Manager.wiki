@@ -1,8 +1,7 @@
 1. Install PHP, MySQL (MariaDB) and WebServer(IIS, Apache or Nginx) in your server. Make sure PDO is supported
 2. Create a database in your MySQL server for this password manager
 3. Import ``initial.sql`` into that database
-4. Download ``src`` folder in this repository **from [newest Release](https://github.com/zeruniverse/Password-Manager/releases/latest)**, and edit ``src/function/config.php`` with your configuration (database and etc., see comments in this file)
-   + **If you use `mysqlnd`, you should delete `, PDO::MYSQL_ATTR_MAX_BUFFER_SIZE => 1024 * 1024 * 19` (at LN11) in `src/function/sqllink.php`, as this variable is not supported in `mysqlnd`**
+4. Download ``src`` folder in this repository **from [newest Release](https://github.com/zeruniverse/Password-Manager/releases/latest)**, and edit ``src/function/config.php`` with your configuration (database and etc., see comments in this file)  
 5. Upload files in ``src`` folder to your web server, along with your edited `src/function/config.php`
 6. Though your login password won't be transmitted in the network, you still need to enable SSL if possible to avoid MIMA. Malicious JavaScript stealing password might be injected into the page if HTTP is used
 7. If you enabled file feature, make the maximal allowed packet size larger in `my.cnf` and `php.ini`. Don't forget to restart `mysqld` after editing `my.cnf`
