@@ -16,13 +16,12 @@ REDUCED_INFO is a function to drop `one character information` but meanwhile giv
 3. Web browser calculate the mapping alphabet which is related to SHA512(account) and `Confusion_Key`.
 4. Using the mapping alphabet to map the raw password into a confusion password. Same characters might map to different characters. This prevents the attacker to get the pattern of your password. Mapping is based on `Password_1`
 5. Using AES256 to encrypt confusion mapped password, as well as account and using `Secret_Key_0` as secret key.
-6. POST AES256 encrypted account and password to server.
-7. Server encrypt AES256 encrypted password again (S_password) and save encrypted account and S_password into database.  
+6. POST AES256 encrypted account and password to server. 
     
 ##Password from Server to User Screen
 1. POST SHA512(`Login Signature` + time stamp sent from server) to server as authentication.
 2. Web browser calculate the mapping alphabet which is related to SHA512(account) and `Confusion_Key`.  
-3. Server retrieve data from database, send back all encrypted strings. The password field will be decrypted from S_password to AES encrypted password by server before sent to client.   
+3. Server retrieve data from database, send back all encrypted strings.
 4. Using AES256 to decrypt confusion mapped password, as well as account and using `Secret_Key_0` as secret key.   
 5. Using the mapping alphabet to map the confusion password into raw password, based on `Password_1`.   
   
