@@ -1,7 +1,8 @@
 **This page introduces encryption mechanism.**    
   
 <img width="1098" alt="mechanism" src="https://cloud.githubusercontent.com/assets/4648756/13795540/b0dfde78-eabe-11e5-8407-e5904dad59d2.png">   
-## Key Generation    
+
+## Key Generation  
 + Password_0 = REDUCED_INFO(Login Password)
 + Secret_key_0 = PBKDF2(Password_0, Iteration: 500)
 + Password_1 = Login Password + Secret_key_0
