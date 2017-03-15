@@ -2,7 +2,7 @@
 **Warning: fields string with wrong format might prevent you entering password manager!**, read this page carefully before you customize fields.  
 ### Introduction  
 Users might find it helpful to customize their fields. For example, some users always use a same username everywhere, so they might want to delete `username` field or at least hide this field. Some users might want to add a `answer to security question` field because they always forget their answer to security questions. In password manager, fields are controlled by `fields string`, which is associated with a user account for Password-Manager. That said, different users can have different customized fields. Password-Manager allows users to edit `fields string` to customize their fields.  
-## How to customize fields  
+### How to customize fields  
 After login, open `settings -> Customize Fields`. You'll see your current `fields string`. If you never edited it before, it's the default `fields string`. You can edit this string and then save it by clicking `Change`. The format requirement for this `fields string` is as follows:  
 1. String should be in JSON format, a format like **{entry_1,entry_2,entry_3}**. Even if you don't want any fields, you should make the string **{}** instead of empty.  
   
