@@ -1,4 +1,4 @@
-1. Install PHP, MySQL (MariaDB) and WebServer(IIS, Apache or Nginx) in your server. Make sure PDO is supported
+1. Install PHP (5.5+), MySQL (MariaDB) and WebServer(IIS, Apache or Nginx) in your server. Make sure PDO is supported
 2. Create a database in your MySQL server for this password manager
 3. Import ``initial.sql`` into that database
 4. Download ``src`` folder in this repository **from [newest Release](https://github.com/zeruniverse/Password-Manager/releases/latest)**, and edit ``src/function/config.php`` with your configuration (database and etc., see comments in this file)  
