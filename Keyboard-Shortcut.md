@@ -16,7 +16,11 @@ At the moment the following shortcuts are implemented:
 
 Add keyboard shortcuts either directly in the plugin file or add a line similar to the following to your own plugin (which has to be loaded after the keyboardShortcuts plugin):
 
-    keyboardShortcuts['98'] = {"action":"click", "element":"#pwdlist_next > a", "description": "Got to next page"}
+    keyboardShortcuts['98'] = {
+        "action":"click", 
+        "element":"#pwdlist_next > a", 
+        "description": "Got to next page"
+    }
 
 This adds a keyboard shortcut for `b` (ascii-code 98) which initiates a click on the specified element (jQuery selector). The description is shown on the keyboard shortcut help.
 
