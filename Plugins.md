@@ -1,4 +1,3 @@
-# Plugins
 Plugins are an easy way to extend the user interface.
 
 ## Installation
