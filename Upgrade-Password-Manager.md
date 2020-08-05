@@ -25,4 +25,4 @@ This section is only for versions newer than v9.09 since file is introduced in v
 + Save the .raw file generated.  
 + Drop all tables in your database and import `initial.sql`. Download newest version and edit `src/function/config.php` and then upload it to your server (overwrite all old files).
 + Register an account in new Password-Manager. After login, import .raw file you saved.
-+ **IMPORTANT: Delete .raw file afterwards for security reason**
++ **IMPORTANT: Delete .raw file afterwards for safety**
