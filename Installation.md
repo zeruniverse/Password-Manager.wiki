@@ -14,7 +14,7 @@
 9. You are done!
 10. Remember your password to login. No one can recover your data if you lose that!  
   
-## Enable server-side source file check
+## Enable client-side source file check
 
 This is to prevent password leak when the attacker gets control of your server and deploys malicious client-side Javascript code. For example, he can edits the login javascript to directly post your raw password. The solution to this is asking client (web browser) to check the integrity of all javascript / html / css components everytime before visiting password manager.
 
@@ -38,7 +38,7 @@ This is to prevent password leak when the attacker gets control of your server a
 
 When you want to visit password manager, always visit `X/check_website.html`. It will redirect you to password manager if integrity checks passes. Otherwise, it will show an error and you should check if your server is compromised.
 
-Do NOT put `check_website.html` and `file_lists.txt` at same host of password manager. Otherwise this check is useless.
+Do NOT put `check_website.html` and `file_lists.txt` at same host of password manager. Otherwise this check is useless. Remember to change `CORRECT_MD5` everytime you make changes to source files (Redo step 8).
 
 ## Debug  
 If Password Manager doesn't work properly after installation, try following:     
