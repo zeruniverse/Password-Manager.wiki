@@ -14,6 +14,32 @@
 9. You are done!
 10. Remember your password to login. No one can recover your data if you lose that!  
   
+## Enable server-side source file check
+
+This is to prevent password leak when the attacker gets control of your server and deploys malicious client-side Javascript code. For example, he can edits the login javascript to directly post your raw password. The solution to this is asking client (web browser) to check the integrity of all javascript / html / css components everytime before visiting password manager.
+
+1. Follow above to complete basic installation.
+
+2. prepare an `absolutely safe host` supporting static web page hosting (Github Pages is a good choice! You can use public repo, no need to hide code). And Associate a domain / subdomain X to that static site (Github pages will provide you with a free subdomain).
+
+3. On your main server (where you install password manager), set `Header set Access-Control-Allow-Origin "*"` or instead of `*`, include your domain / subdomain X. This is to ensure your web browser can get access to password manager from website X.
+
+4. Finish all setup, including import, disabling new sign up etc.
+
+5. `file_lists.txt` in this project repository is all the files to check. If you delete some files, you should also delete them on the txt. Alternatively, you can run `generate_file_lists.py` to generate files that needs to be checked. On your server, suppose your code for password manager lives in `src`, you can run `python generate_file_lists.py`. If it's not `src`, edit the Python file accordingly.
+
+6. Edit `check_website.html`, assign your website URL (including tail `/`) to global variable `WEBSITE`.
+
+7. Upload `check_website.html` and `file_lists.txt` to the safe host at step 2. and visit `check_website.html` in web browser and you will get error message, where you can see actual MD5 for files.
+
+8. Edit `check_website.html` and assign the actual MD5 you got from previous step to global variable `CORRECT_MD5`. Re-upload the html.
+
+9. Optionally, you can rename `check_website.html` to `index.html` or any name you like.
+
+When you want to visit password manager, always visit `X/check_website.html`. It will redirect you to password manager if integrity checks passes. Otherwise, it will show an error and you should check if your server is compromised.
+
+Do NOT put `check_website.html` and `file_lists.txt` at same host of password manager. Otherwise this check is useless.
+
 ## Debug  
 If Password Manager doesn't work properly after installation, try following:     
 1. Goto [demo site 1](http://phppasswordmanager.sourceforge.net/) try if your bug can be reproduced there. If so, go to step 3.  
