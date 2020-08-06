@@ -42,6 +42,6 @@ Do NOT put `check_website.html` and `file_lists.txt` at same host of password ma
 
 ## Debug  
 If Password Manager doesn't work properly after installation, try following:     
-1. Goto [demo site 1](http://phppasswordmanager.sourceforge.net/) try if your bug can be reproduced there. If so, go to step 3.  
+1. Goto [demo site](http://phppasswordmanager.sourceforge.net/) try if your bug can be reproduced there. If so, go to step 3.  
 2. If your bug can't be reproduced in demo site, it's most likely you didn't install password manager correctly. Carefully check ``src/function/config.php`` to see if you make any mistake there and make sure you didn't edit other files in `src` folder. Then enable PHP debug in `php.ini` and check httpd error log.  
 3. [submit an issue](https://github.com/zeruniverse/Password-Manager/issues/new) with steps to reproduce the bug. If your bug can be reproduced in demo site, you don't need to provide any other information. Otherwise, provide error log and PHP debug output.
