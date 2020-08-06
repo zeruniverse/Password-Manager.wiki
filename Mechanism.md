@@ -59,11 +59,17 @@ From v9.09, Password Manager supports small binary file storage along with an ac
   
 ## Safety
 
-Suppose attackers can't get root shell of your server (otherwise he can change code to get your passwords) or the screen access when you use password manager. Let's discuss some worst cases.
+Suppose attackers can't get the screen access when you use password manager. Let's discuss some worst cases.
 
 ### Attacker tries to enumerate possible passwords
 
 If you put reasonable complexity on the login password, this can take **several hundred of years**.
+
+### Attacker gets root shell access to your server
+
+If you did not [enable client-side source file check](https://github.com/zeruniverse/Password-Manager/wiki/Installation#enable-client-side-source-file-check), you are doomed. So if you can't 100% trust your server (e.g. VPS), you should always [enable client-side source file check](https://github.com/zeruniverse/Password-Manager/wiki/Installation#enable-client-side-source-file-check).
+
+If you enabled client-side source file check, attacker can't change your client-side code without alerting you. But all server side encryption is useless in this case if attacker can change server side code. However, we have strong encryption at client side so you are still safe. (Say attacker will only need 100 years now to hack your password instead of several hundred)
 
 ### Attacker gets your clients (PC / Cellphone)
 
