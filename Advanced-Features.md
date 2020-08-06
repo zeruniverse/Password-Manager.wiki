@@ -36,3 +36,6 @@ After login, open `settings -> Customize Fields`. You'll see your current `field
 Tags allow you to group accounts and find accounts with same the same tag quickly. If you have a field with `label` "tags" (there is tags field by default) and you have at least one entry with tags field not empty, at the top-right corner of the password manager window, you'll see tag-overview section.
 + You can group accounts by tags by clicking the down arrow in tag-overview section.  
 + You can filter tags by clicking the tags you want to use. Then, only accounts with this tag will show up in your screen.
+
+## URL  
+If you have `url` label in the `fields string` (there is `url` by default), there will be a link icon besides the account in the main table and you can just click that link to reach the login page. `url` `cls` can be set to `hidden` as the icon is clickable so you can save space.
