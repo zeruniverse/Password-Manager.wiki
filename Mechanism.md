@@ -27,14 +27,14 @@ See [PIN Authentication](#pin-authentication)
 2. POST `login_signature` to server for authentication. At server side, PBKDF2_SHA3-512 will be used to hash `login_signature`
 3. Web browser calculate the mapping alphabet which is from SHA512(entry_account_name) and `confusion_key`.
 4. Using the mapping alphabet to map the raw password into a confusion password. Same characters in original password might map to different characters in confusion password to prevent the attackers getting the pattern of your password.
-5. Using AES256-GCM to encrypt confusion mapped password, as well as account and using `secret_key` as key.
+5. Using AES256-CBC to encrypt confusion mapped password, as well as account and using `secret_key` as key.
 6. POST each AES256 encrypted account and password entry to server. 
     
 ## Password from Server to User Screen
 1. POST `login_signature` to server as authentication. At server side, PBKDF2_SHA3-512 will be used to hash `login_signature`
 2. Web browser calculate the mapping alphabet which is from SHA512(entry_account_name) and `confusion_key`. 
 3. Server retrieve data from database, send back all encrypted strings.
-4. Using AES256-GCM to decrypt confusion mapped password, as well as account and using `secret_key` as key.   
+4. Using AES256-CBC to decrypt confusion mapped password, as well as account and using `secret_key` as key.   
 5. Using the mapping alphabet to map the confusion password into raw password, based on `confusion_key`.   
   
 ## Files  
