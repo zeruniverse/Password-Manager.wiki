@@ -1,11 +1,90 @@
-Files is a new feature introduced in v9.09. You can upload at most 1 file for each account you manage with password manager. A single file is recommended to be within 500KiB, and in any case, it shouldn't be larger than 3MiB. To upload files, you need to set `$FILE_ENABLED = True` in `config.php`   
-## Upload  
-1. Find the account you want to upload a file. If you don't have the account, create it first by clicking `Add Entry` in navbar.  
-2. Click the eye icon in account name cell. This will show you the details about this account.  
-3. Find `File` entry in the details window, click the up-arrow icon and upload your file from your computer. **If you already have a file for this account, uploading file again will overwrite the old file.**  
-  
-## Download  
-Similar to above, if you have uploaded a file, you'll see the file name in `File` entry in account details window. Clicking the file name will trig the download.  
-  
-## Encryption  
-See [Mechanism](https://github.com/zeruniverse/Password-Manager/wiki/Mechanism#files)
+# Files
+
+Password-Manager can attach small encrypted files to password entries.
+
+Files are encrypted in the browser before upload. The backend stores encrypted file data.
+
+## Enable or disable files
+
+File support is controlled by:
+
+```text
+src/backend/function/config.php
+```
+
+Set:
+
+```php
+$FILE_ENABLED = true;
+```
+
+or:
+
+```php
+$FILE_ENABLED = false;
+```
+
+After changing this setting, reload the frontend.
+
+## Limits
+
+Password-Manager is designed for small attachments such as license files, keys, or notes.
+
+Current practical limits:
+
+- recommended maximum file size: about 2 MB
+- current UI may show a 3 MB limit
+- maximum supported file name length: 38 bytes
+
+For larger files, store them in a dedicated encrypted file storage system and save the link or access notes in Password-Manager.
+
+## Add or replace a file
+
+Open an entry's details and use the file upload action.
+
+Only one attached file is supported per entry. Uploading another file for the same entry replaces the old attachment.
+
+## Download a file
+
+Open the entry details and click the file name.
+
+The browser downloads and decrypts the file.
+
+## Delete a file
+
+Open the entry details and use the delete-file action.
+
+File deletion is irreversible unless the file is present in a backup.
+
+## Backups and files
+
+Files are not always included automatically in backups.
+
+When generating a backup, check:
+
+```text
+Include Files
+```
+
+if you want file attachments included.
+
+Backups with files can be much larger and slower to generate or recover.
+
+## Server settings for files
+
+If file upload fails, check:
+
+- PHP `post_max_size`
+- PHP `upload_max_filesize`
+- web server request body size
+- WAF or ModSecurity limits
+- MySQL/MariaDB `max_allowed_packet`
+
+Files are sent as encoded data, so the request size can be larger than the original file size.
+
+## Security notes
+
+- Files are encrypted in the browser before upload.
+- File names and metadata may still reveal information.
+- Keep attachments small.
+- Test backup and recovery if you rely on attached files.
