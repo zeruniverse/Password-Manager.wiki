@@ -1,30 +1,93 @@
-## for users
+# Keyboard Shortcuts
 
-Keyboard shortcuts allow the user to do initiate typical actions using the keyboard.
+Keyboard shortcuts are provided by the frontend plugin:
 
-For using keyboard shortcuts the plugin `/js/plugins/keyboardShortcuts.js` must be activated in `password.php`.
+```text
+src/frontend/js/plugins/keyboardshortcuts.js
+```
 
-At the moment the following shortcuts are implemented:
+In v11.08, the plugin is loaded from:
 
- * `?` shows the help page for keyboard shortcuts
- * `/` focus the search input
- * `a` shows the add entry dialog
- * `h` go to the previous page of the password table
- * `l` go to the next page of the password table
+```text
+src/frontend/password.html
+```
 
-## for developers
+Do not follow old instructions that mention `password.php`.
 
-Add keyboard shortcuts either directly in the plugin file or add a line similar to the following to your own plugin (which has to be loaded after the keyboardShortcuts plugin):
+## User shortcuts
 
-    keyboardShortcuts['98'] = {
-        "action":"click", 
-        "element":"#pwdlist_next > a", 
-        "description": "Got to next page"
+Current default shortcuts:
+
+| Key | Action |
+| --- | --- |
+| `?` | Show keyboard shortcut help |
+| `/` | Focus the search input |
+| `a` | Show the add-entry dialog |
+| `h` | Go to the previous page of the password table |
+| `l` | Go to the next page of the password table |
+
+Shortcuts are ignored while typing in input fields or textareas.
+
+## Disable keyboard shortcuts
+
+Edit:
+
+```text
+src/frontend/password.html
+```
+
+Remove or comment out:
+
+```html
+<script src="js/plugins/keyboardshortcuts.js"></script>
+```
+
+Redeploy the frontend and clear browser cache.
+
+## Customize shortcuts
+
+You can edit:
+
+```text
+src/frontend/js/plugins/keyboardshortcuts.js
+```
+
+or create another plugin loaded after it.
+
+Example:
+
+```javascript
+keyboardShortcuts['98'] = {
+    "action": "click",
+    "element": "#pwdlist_next > a",
+    "description": "Go to next page"
+};
+```
+
+This registers `b`, whose ASCII code is 98.
+
+Supported actions include:
+
+- `modal`
+- `focus`
+- `click`
+
+Example action meanings:
+
+```javascript
+var actions = {
+    "focus": function (element) {
+        $(element).focus();
+    },
+    "click": function (element) {
+        $(element).click();
+    },
+    "modal": function (element) {
+        $(element).modal();
     }
+};
+```
 
-This adds a keyboard shortcut for `b` (ascii-code 98) which initiates a click on the specified element (jQuery selector). The description is shown on the keyboard shortcut help.
+## Security note
 
-Possible actions are
- * `modal` show a bootstrap modal
- * `focus` set focus to an element
- * `click` initiate an onclick event
+Keyboard-shortcut customization is frontend JavaScript. Only deploy shortcut plugins that you trust.
