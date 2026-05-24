@@ -12,11 +12,11 @@ Backend:
 - MySQL or MariaDB
 - PDO MySQL support
 - HTTPS
-- A web server such as Apache, Nginx, or IIS
+- A web server such as Apache, Nginx, or IIS.
 
 Frontend:
 
-- Any trusted static web host that can serve HTML, CSS, and JavaScript over HTTPS
+- Any trusted static web host that can serve HTML, CSS, and JavaScript over HTTPS. I recommend CloudFlare Pages or GitHub Pages
 
 Recommended production setup:
 
