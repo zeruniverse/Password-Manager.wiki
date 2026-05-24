@@ -1,41 +1,195 @@
-## Customize fields  
-**Warning: fields string with wrong format might prevent you entering password manager!**, read this page carefully before you customize fields.  
+# Advanced Features
 
-To enable customized fields, you have to set `$CUSTOMIZE_FIELDS=true` in `config.php` (the default value is true).
+Password-Manager supports customized fields, tags, entry-level MFA/TOTP storage, PIN login, files, and plugins.
 
-### Introduction  
-Users might find it helpful to customize their fields. For example, some users always use a same username everywhere, so they might want to delete `username` field or at least hide this field. Some users might want to add a `answer to security question` field because they always forget their answer to security questions. In password manager, fields are controlled by `fields string`, which is associated with a user account for Password-Manager. That said, different users can have different customized fields. Password-Manager allows users to edit `fields string` to customize their fields.  
-### How to customize fields  
-After login, open `settings -> Customize Fields`. You'll see your current `fields string`. If you never edited it before, it's the default `fields string`. You can edit this string and then save it by clicking `Change`. The format requirement for this `fields string` is as follows:  
+## Customized fields
 
-1. String should be in JSON format, a format like **{entry_1,entry_2,entry_3}**. Even if you don't want any fields, you should make the string **{}** instead of empty.  
+Customized fields let you store additional encrypted information for each entry.
 
-2. Each entry in 1 should be like **"*`label`*":{"colname":"*`screen name`*","hint":"*`input hint`*","cls":"*`style`*","position": *`position_int`*,"type": "*`input_type`*"}**, italics texts are placeholder for parts you can edit.
+Examples:
 
-  + `position` and `type` fields are optional, meaning `"label":{"colname": "screen name","hint": "input hint","cls": "style","type": "input_type"}` and `"label":{"colname": "screen name","hint": "input hint","cls": "style"}` are also valid entries. All other fields are **required**.
-  + *`label`* is a system label for this entry, which should be **UNIQUE** and won't show up in user screen. 
-  + *`screen name`* is the name for this entry that the user see on their screen, need not to be unique.  
-  + *`input hint`* is the hint string that will show up when you try to edit values for this field. 
-  + *`style`* is the display style for this field. If style string is empty (e.g. **..."cls":""...**), this field will always show up. If *style* = hidden (e.g. **..."cls":"hidden"...**), this field will not show up in main table. You can only access it by clicking [view details]. If *style* = hidden-xs, this field will not show up in main table on small screens such as smart phone screens, but will show up on computer screens.
-    + `""`, `"hidden"` and `"hidden-xs"` are tested but you can do much more since `cls` is just an appended string to HTML element `class` attribute. For example, you can do `"cls":"hidden-xs textred"`: this will make texts red for that field column in table. For all available classes, please refer to css scripts in source code.
-  + Optionally, you may define the position of each additional fields on the main table of Password Manager. If you want to define position, the entry should look like: **"*`label`*":{"colname":"*`screen name`*","hint":"*`input hint`*","cls":" *`style`*","position":*`position_int`*}**  
-    + *`position_int`* should be an integer number (Do not put it inside quotation mark). Account name, Password will always be the first two columns in main table. Other fields will be sorted according to `position_int` and appended to the main table. Fields with smallest position_int that is visible will be right after `Password`. Fields without `position` will be appended at last.
-  + Optionally, you may define the type of each additional fields on the edit / new entry screen. If you want to define type, the entry should look like: **"*`label`*":{"colname":"*`screen name`*","hint":"*`input hint`*","cls":" *`style`*","type": "*`input_type`*"}**  
-    + *`input_type`* should be a reasonable [HTML input type](https://www.w3schools.com/html/html_form_input_types.asp) (i.e. do not use button). In addition, `"textarea"` is also OK. Default value (if no `type` defined) is `text`
-  
-4. A complicated example of `fields string` is shown as follows:
+- login URL
+- username
+- notes
+- tags
+- security questions
+- recovery notes
+
+The default fields are configured in:
+
+```text
+src/backend/function/config.php
 ```
-{"url":{"colname":"URL","hint":"","cls":"hidden"},"user":{"colname":"Username","hint":"Login user name","cls":"hidden-xs","position":0},"tags":{"colname":"Tags","hint":"Comma separated values","cls":"hidden-xs textred"},"comment":{"colname":"Comment","hint":"Add detailed comments here","cls":"hidden","type":"textarea","position":2},"email":{"colname":"Email","hint":"Account email address","cls":"","type":"email","position":1}}
-```    
-  
-5. `Account name` and `Password` fields are mandatory and the style is fixed. So you don't need to specify these two fields in `fields string`. Otherwise you might have a duplicate.   
-  
-6. *label* can't start with `_` (e.g. `_password` is not valid).  
-  
-## Tags  
-Tags allow you to group accounts and find accounts with same the same tag quickly. If you have a field with `label` "tags" (there is tags field by default) and you have at least one entry with tags field not empty, at the top-right corner of the password manager window, you'll see tag-overview section.
-+ You can group accounts by tags by clicking the down arrow in tag-overview section.  
-+ You can filter tags by clicking the tags you want to use. Then, only accounts with this tag will show up in your screen.
 
-## URL  
-If you have `url` label in the `fields string` (there is `url` by default), there will be a link icon besides the account in the main table and you can just click that link to reach the login page. `url` `cls` can be set to `hidden` as the icon is clickable so you can save space.
+Default field configuration:
+
+```php
+$DEFAULT_FIELDS = json_encode([
+    'url' => [
+        'colname' => 'URL',
+        'hint' => '',
+        'cls' => 'hidden',
+    ],
+    'user' => [
+        'colname' => 'Username',
+        'hint' => '',
+        'cls' => 'hidden-xs',
+        'position' => 1,
+    ],
+    'comment' => [
+        'colname' => 'Comment',
+        'hint' => '',
+        'cls' => 'hidden',
+        'type' => 'textarea',
+    ],
+    'tags' => [
+        'colname' => 'Tags',
+        'hint' => 'Comma separated values',
+        'cls' => 'hidden-xs',
+    ],
+]);
+```
+
+Do not start custom field keys with `_`. Keys beginning with `_` are reserved for system fields.
+
+## Allow users to customize fields
+
+In:
+
+```text
+src/backend/function/config.php
+```
+
+set:
+
+```php
+$CUSTOMIZE_FIELDS = true;
+```
+
+When enabled, users can go to:
+
+```text
+Settings -> Customize Fields
+```
+
+and edit the fields JSON.
+
+## Field JSON format
+
+Each field should look like this:
+
+```json
+{
+  "label": {
+    "colname": "Screen Name",
+    "hint": "Input hint",
+    "cls": "hidden-xs",
+    "position": 1,
+    "type": "text"
+  }
+}
+```
+
+Meaning:
+
+- `label`: internal unique key. It is not shown directly to users.
+- `colname`: display name.
+- `hint`: input placeholder or help text.
+- `cls`: display class.
+- `position`: display order. Smaller numbers appear earlier.
+- `type`: input type.
+
+Allowed `cls` values:
+
+- empty string: always show in the main table
+- `hidden`: hide from the main table; show only in details/edit
+- `hidden-xs`: hide from the main table on small screens
+
+Common `type` values:
+
+- `text`
+- `textarea`
+- `password`
+- any suitable HTML5 input type
+
+Example:
+
+```json
+{
+  "url": {
+    "colname": "URL",
+    "hint": "https://example.com",
+    "cls": "hidden",
+    "type": "text"
+  },
+  "user": {
+    "colname": "Username",
+    "hint": "Login username",
+    "cls": "hidden-xs",
+    "position": 1,
+    "type": "text"
+  },
+  "comment": {
+    "colname": "Comment",
+    "hint": "Extra notes",
+    "cls": "hidden",
+    "type": "textarea"
+  },
+  "tags": {
+    "colname": "Tags",
+    "hint": "Comma separated values",
+    "cls": "hidden-xs",
+    "type": "text"
+  }
+}
+```
+
+## Tags
+
+The default configuration includes a `tags` field.
+
+Use comma-separated tags:
+
+```text
+personal,banking,work
+```
+
+Tags can help search and group many entries.
+
+## Entry-level MFA/TOTP
+
+When adding or editing an entry, Password-Manager can store an MFA/TOTP setup for that entry.
+
+Supported inputs include:
+
+- `otpauth://` URI
+- Base32 setup key
+- QR code image from a compatible authenticator app
+
+This is useful for storing a saved account's virtual MFA/TOTP secret together with its password.
+
+Open the entry details to view and copy the current TOTP code.
+
+This entry-level MFA/TOTP data is different from the Password-Manager master account 2FA.
+
+## Master account TOTP 2FA
+
+To protect the Password-Manager login itself, use:
+
+```text
+Settings -> Turn on 2FA
+```
+
+Scan the QR code with an authenticator app and store the shown secret in a safe place.
+
+## Files
+
+See [Files](Files).
+
+## PIN
+
+See [PIN](PIN).
+
+## Plugins
+
+See [Plugins](Plugins).
