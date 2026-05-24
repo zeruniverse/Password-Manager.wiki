@@ -1,24 +1,88 @@
-**PIN** lets you login faster on trusted devices. After setting PIN in some device, you can use PIN instead of username and password to login Password Manager in **this device**.
+# PIN
 
-## PIN introduction
-+ PIN is a new feature introduced in v8.0, any string with length greater than 4 can be your PIN  
-+ Web browser needs fewer iterations of PBKDF2 to generate login_sig from PIN, thus, the speed of login can be improved  
-+ In your trusted devices, you can set a PIN after login and use PIN instead of username/password to login next time  
-+ Encrypt/Decrypt PIN-related information involves both client and server, so neither sides can make use of PIN alone  
-+ You are only allowed to try PIN 3 times. After 3rd error try, PIN information will be deleted and you have to login with your username and password, then you might reset your PIN.   
+PIN login lets you log in faster on trusted devices.
 
-You can read more about PIN feature on [Mechanism](https://github.com/zeruniverse/Password-Manager/wiki/Mechanism) page.
-   
-## Enable PIN  
-After login, click `Set PIN` on navbar, input your PIN and click `Set/Reset`  
-  
-## Change PIN  
-After login, click `Set PIN` on navbar, input your new PIN and click `Set/Reset`  
+Use PIN only on devices you control and trust.
 
-## Delete PIN   
-### Delete PIN set on this device  
-+ After login, click `Set PIN` on navbar, click `Delete PIN`.  
-+ Before login, at the PIN login window, click `Delete PIN`.     
-  
-### Delete PIN set on other devices    
-Go to `Settings -> Account Activity` after login. Under `trusted device` section, find the device you want to disable PIN, click `Untrust this device`
+## Set PIN
+
+Log in with your username and login password.
+
+Go to:
+
+```text
+Set PIN
+```
+
+Enter a PIN.
+
+After PIN is set, you can use it on the same trusted device instead of entering the full username and login password.
+
+## Security model
+
+PIN is a convenience feature, not a replacement for your master password.
+
+Use a PIN only when:
+
+- the device is trusted
+- the browser profile is private to you
+- the device storage is protected
+- the operating system account is protected
+
+Do not set PIN on shared, public, or unmanaged devices.
+
+## Failed attempts
+
+PIN login allows only a limited number of attempts. After repeated wrong PIN input, PIN login is disabled automatically for that device.
+
+The UI currently warns that there are only 3 chances.
+
+## Delete PIN on the current device
+
+Open the PIN dialog and choose:
+
+```text
+Delete PIN
+```
+
+or use:
+
+```text
+Untrust
+```
+
+`Untrust` removes local trust and logs out.
+
+## Disable PIN for another trusted device
+
+Go to:
+
+```text
+Settings -> Account Activity
+```
+
+The page shows trusted devices and login history. Use the untrust action to disable PIN on a trusted device.
+
+## PIN expiration
+
+The server-side expiration period is configured in:
+
+```text
+src/backend/function/config.php
+```
+
+Setting:
+
+```php
+$PIN_EXPIRE_TIME = 7776000;
+```
+
+The default value is in seconds.
+
+## Best practices
+
+- Use a non-trivial PIN.
+- Do not reuse a bank-card PIN or phone-unlock PIN.
+- Remove trust from old devices.
+- Keep regular backups.
+- Use TOTP-based 2FA for the master account if available.
