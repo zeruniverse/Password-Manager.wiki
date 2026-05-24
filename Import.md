@@ -1,8 +1,82 @@
-You can import data into Password-Manager. To import, just click `Settings -> Import` in navbar after login. You only need to choose the file to be imported, the system can handle different types of files automatically.  
-## Import CSV file  
-+ Export your passwords from your password manager as csv file.
-+ Make sure there is a header line, the password and account name column must be named "password" and "name" respectively, order is not important. If you have other fields, you should customize your fields after login (in setting). All other columns not listed in fields in your setting are being ignored. The delimiter for the csv file must be `,`
-+ Open the import dialog, select the CSV file you want to import. CSV to be imported must be in UTF-8 encoding. If not, open it in some plaintext editor and change it to UTF-8 before importing.  
-  
-## Import RAW file  
-This is useful when your database is destroyed and you want to recover from a backup file. Go to recovery page and recover your passwords from `backup.txt`. After that, you can generate a RAW file in the recovery page. Importing this RAW file will make all your data back (assuming you don't have any accounts currently).
+# Import
+
+Password-Manager can import:
+
+- CSV files
+- RAW files exported from the recovery page
+
+Go to:
+
+```text
+Settings -> Import
+```
+
+Select a `.csv` or `.raw` file and submit.
+
+## Import CSV file
+
+CSV files must contain a header row.
+
+Required headers:
+
+```text
+name,password
+```
+
+The order is not important.
+
+Example:
+
+```csv
+name,password,user,url,tags,comment
+GitHub,example-password,octocat,https://github.com,dev,Main GitHub account
+Example,another-password,user@example.com,https://example.com,personal,
+```
+
+Rules:
+
+- The CSV file must be UTF-8 encoded.
+- Each row creates one entry.
+- `name` becomes the account/item name.
+- `password` becomes the saved password.
+- Other columns are imported only if their header matches one of your additional field keys.
+- If a field does not exist in your Password-Manager customized fields, that CSV column is ignored.
+
+## Import RAW file
+
+RAW files are exported from the recovery page after decrypting a backup.
+
+Recommended flow:
+
+1. Generate a backup from the source instance.
+2. Open the recovery page.
+3. Unlock the backup.
+4. Export RAW.
+5. Log in to the destination instance.
+6. Go to `Settings -> Import`.
+7. Import the `.raw` file.
+
+RAW import is best used with an empty destination account.
+
+## CSV export note
+
+CSV export is no longer treated as a normal one-click export flow.
+
+Recommended CSV export flow:
+
+1. Generate a backup.
+2. Open the recovery page.
+3. Unlock the backup with the login password used when generating it.
+4. Export CSV from the recovery page.
+
+This design intentionally makes CSV export require the login password again.
+
+## Security warning
+
+CSV and RAW files should be treated as sensitive plaintext-equivalent data.
+
+After importing:
+
+- verify the imported entries
+- delete temporary CSV/RAW files
+- generate a fresh backup from the destination instance
