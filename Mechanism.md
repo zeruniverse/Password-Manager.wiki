@@ -1,110 +1,198 @@
-**This page introduces encryption mechanism.**    
-  
-<img width="1098" alt="mechanism" src="https://user-images.githubusercontent.com/4648756/89339157-8c6f7b00-d652-11ea-8407-2457c442d32b.jpg">   
+# Mechanism
 
-## Key Generation  
+This page describes the high-level mechanism of Password-Manager v11.08.
 
-### Function definition:
+The source code is the final authority. This page is meant to explain the design, not to replace code review.
 
-+ WKeyGen(password, salt) = PBKDF2_SHA512(password, salt, iterations: 1e4)
-+ SKeyGen(password, salt) = PBKDF2_SHA512(password, salt, iterations: 1e6)
-+ REDUCED_INFO is a function to drop `one character information`.
+## Architecture
 
-### Procedure for standard login (password stands for your login password):
+Password-Manager is split into two parts:
 
-+ password_0 = REDUCED_INFO(password)
-+ secret_key = SKeyGen(password_0, WKeyGen(username, JSsalt)))
-+ confusion_key = WKeyGen(password, secret_key)
-+ login_signature = WKeyGen(secret_key, username)
-+ submit login_signature to server for authentication
+```text
+src/frontend/
+src/backend/
+```
 
-### Procedure for PIN login
+The frontend is static HTML/CSS/JavaScript.
 
-See [PIN Authentication](#pin-authentication)
+The backend is a PHP REST API.
 
-## Password From User Screen to Server  
-1. User input account and corresponding password into web browser.
-2. POST `login_signature` to server for authentication. At server side, PBKDF2_SHA3-512 will be used to hash `login_signature`
-3. Web browser calculate the mapping alphabet which is from SHA512(entry_account_name) and `confusion_key`.
-4. Using the mapping alphabet to map the raw password into a confusion password. Same characters in original password might map to different characters in confusion password to prevent the attackers getting the pattern of your password.
-5. Using AES256-CBC to encrypt confusion mapped password, as well as account and using `secret_key` as key.
-6. POST each AES256 encrypted account and password entry to server. 
-    
-## Password from Server to User Screen
-1. POST `login_signature` to server as authentication. At server side, PBKDF2_SHA3-512 will be used to hash `login_signature`
-2. Web browser calculate the mapping alphabet which is from SHA512(entry_account_name) and `confusion_key`. 
-3. Server retrieve data from database, send back all encrypted strings.
-4. Using AES256-CBC to decrypt confusion mapped password, as well as account and using `secret_key` as key.   
-5. Using the mapping alphabet to map the confusion password into raw password, based on `confusion_key`.   
-  
-## Files  
-From v9.09, Password Manager supports small binary file storage along with an account. This feature is enabled by default but users might turn it off in `funciton/config.php` by setting `$FILE_ENABLED = False`. This feature is useful when you want to store a ssh key, a certificate or some small images. However, it should not be used as another dropbox. In current design, file is base64 encoded and stored in database after encryption. If file becomes too large, the performance of the system will be undermined. Thus, we recommend you to keep files stored per entry within 500KiB. Since file part is much larger compared to text part, different design is adopted for files.   
-+ File name is encrypted with `secret_key` as passphrase by AES256.  
-+ A random key is generated and encrypted with `secret_key`, `file_name` with WKeyGen. This random key is permanently associated with this file.      
-+ Data is first encoded with base64 and then encrypted with the random key.  
-+ Encrypted file name, key and data will be uploaded to server.  
-+ Therefore, Data decryption is only related to the random key. If the user changes something, we only need to re-encrypt the random key associated with the data instead of the data itself.  
-  
-## PIN Authentication
-1. User input `PIN`
-2. Web browser generates a random `salt` of length 100 and put it in localstorage
-3. web browser send SKeyGen(pin, salt) as `pin_sig` to server (server furture hash this `pin_sig` with PBKDF-SHA3)
-4. server receives `pin_sig` and generates an random `server_key` with length 512 bits, send `server_key` to web browser
-5. web browser encrypt `secret_key` and `confusion_key` with WKeyGen(`PIN`+`server_key`, salt) and store them in localstorage. `server_key` won't be stored in browser
-6. When login, after inputing `PIN`, web browser send SKeyGen(pin, salt) to server
-7. Server receives `pin_sig`, if it's correct, send back `server_key`, otherwise, increase the `error_try` by 1
-8. if `error_try` > 3, server delete this PIN record, the user needs to input username/password.
-9. After receiving `server_key`, web browser is able to decrypt `secret_key` and `confusion_key`
-10. By using WKeyGen(secret_key, username), web browser gets `login_sig` and it uses `username` in cookie and this `login_sig` to login.  
-  
-## Safety
+Typical deployment:
 
-Suppose attackers can't get the screen access when you use password manager. Let's discuss some worst cases.
+```text
+Frontend: https://pm.example.com/
+Backend:  https://api.example.com/passwordmanager/backend/
+```
 
-### Attacker tries to enumerate possible passwords
+The frontend calls the backend through `apiBaseUrl` configured in:
 
-If you put reasonable complexity on the login password, this can take **several hundred of years**.
+```text
+src/frontend/config.js
+```
 
-### Attacker gets root shell access to your server
+The backend trusts only the configured frontend origin from:
 
-If you did not [enable client-side source file check](https://github.com/zeruniverse/Password-Manager/wiki/Installation#enable-client-side-source-file-check), you are doomed. So if you can't 100% trust your server (e.g. VPS), you should always [enable client-side source file check](https://github.com/zeruniverse/Password-Manager/wiki/Installation#enable-client-side-source-file-check).
+```text
+src/backend/function/config.php
+```
 
-If you enabled client-side source file check, attacker can't change your client-side code without alerting you. But all server side encryption is useless in this case if attacker can change server side code. However, we have strong encryption at client side so you are still safe. (Say attacker will only need 100 years now to hack your password instead of several hundred)
+using:
 
-### Attacker gets your clients (PC / Cellphone)
+```php
+$FRONTEND_URL = 'https://pm.example.com/';
+```
 
-If you didn't set PIN, the attacker can only enumerate possible passwords. If you set PIN, note part of the decryption information is stored at server side and the attacker needs to enumerate your PIN to get the information from server. Enumerating PIN is easier than login password but after 3 failed attempts, the server will permanently delete the information at server side and then PIN becomes useless.
+## Client-side encryption
 
-### Attacker gets your database dump
+Saved account data is encrypted and decrypted in the browser.
 
-PIN is useless to attacker on this case because he doesn't have access to pin_salt. If he tries to enumerate your password, remember that you did 1e6 rounds of PBKDF2_SHA512 at client side
+The backend stores encrypted strings. It should not receive the raw saved account passwords.
 
-### Attacker gets both your database dump and your client
+Current high-level crypto features include:
 
-If you didn't set PIN, you are still safe as your client is useless. Otherwise, attacker can easily (much easier than all above cases) gets your secret key by enumerating your PIN so that `SKeyGen(PIN, pin_salt)=pin_sig`. Since PIN is relatively easier, you can suppose attacker will get your data in several hours.
+- client-side AES-256 encryption
+- client-side PBKDF2 with SHA-512 or SHA3-512 depending on context
+- server-side PBKDF2 + SHA3-512 for authentication-related hashing
+- WebCrypto-based client-side cryptographic operations in modern versions
 
-This is a very extreme case and you should notice if it happens.
+Because encryption is client-side, losing the login password can make data unrecoverable.
 
-## About `confusion_key`
+## Login password
 
-*This design is inherited from several years ago for fail-safe and I don't think it's needed anymore. However, I'll just keep it in case some part of my encryption algorithm has security flaws...*
+The login password is used by the browser to derive keys for decrypting saved data.
 
-+ `confusion_key` contains all information in your login password, part of which is not involved in server-side authentication.
-+ Any information for the above part (I(confusion_key) - I(login_sig)) will not be uploaded to server.
-+ Using wrong login password you might be able to login (as long as `login_sig` induced is the same with the correct one), but will see incorrect passwords (very different from the correct ones). But the design of `REDUCE_INFO` calculation ensures that incorrect login passwords by mistake won't log you in (for two passwords that generate same `login_sig`, they are same or different at all letters). So only attackers that enumerate your login passwords might run into this case.
-+ Change the extra information in confusion_key actually changes the pseudo-passwords.
-+ Except that the user sees completely different passwords on screen, inputing wrong login password that happens to generate the correct `login_sig` won't cause any errors. And since all passwords uses alphabet-based confusion, it's hard to tell whether the password is correct directly. Hopefully you will get alert when the attacker attempts to login to some sites with wrong passwords.
-  
-## Performance
+The server authenticates the user using derived authentication material, not by storing the raw login password.
 
-+ The login might take around 1 second on modern computer or cellphone. Other than that, user will not notice the time lag caused by encryption / decryption.
-+ If you feel the Password-Manager is slow, most likely your server side `PBKDF2_ITERATION` is too large. This value can be configured at `src/function/config.php`
-+ If you are sure the client side crypto is slow, you can adjust the client side PBKDF2 number of iterations in function `SgenerateKeyWithSalt` at `src/js/common/cryptoWrapper.js`. This is **not recommended**. Not only you lower the security level, the backup / recovery function will be impacted. That said, when you want to recover your backup, you need this edited `cryptoWrapper.js`
-  
-## Other
+If the login password is changed, the browser has to re-encrypt stored data. This can take time. Generate a new backup after each login password change.
 
-+ Kick out client after sometime of no action (done by JavaScript)  
-+ Kick out client after sometime of no interaction with server (done by server)  
-+ Block account and IP address for certain time after too many error attempts
-+ Email based two step verification on new device (default is off)
-+ Configurable global salt.
+## Salts
+
+v11.08 separates salts between frontend and backend config.
+
+Frontend client-side salts:
+
+```text
+src/frontend/config.js
+```
+
+```javascript
+globalSalt1: "...",
+globalSalt2: "...",
+```
+
+Backend server-side salt:
+
+```text
+src/backend/function/config.php
+```
+
+```php
+$GLOBAL_SALT_3 = '...';
+```
+
+Do not change these after data has been created.
+
+For upgrades, copy old salt values exactly into the new split config files.
+
+## Backend storage
+
+The backend stores data in MySQL/MariaDB.
+
+The database contains encrypted entry data, authentication metadata, login history, trusted-device/PIN data, file data, and other metadata depending on enabled features.
+
+The backend does not need the raw saved passwords to store or return entries.
+
+## Files
+
+Files are encrypted in the browser before upload.
+
+Only small files are supported. Treat file names and metadata as potentially revealing information even though file content is encrypted.
+
+Backups include file data only when the `Include Files` option is selected.
+
+## PIN authentication
+
+PIN login is a convenience feature for trusted devices.
+
+It is designed so that a short PIN can unlock access on a device that has already been trusted. It is not a replacement for the master login password.
+
+PIN login is disabled after repeated failed attempts. Trusted devices can be reviewed and disabled from:
+
+```text
+Settings -> Account Activity
+```
+
+## Master account TOTP 2FA
+
+v11.08 uses TOTP-based 2FA for the Password-Manager master account.
+
+E-mail based 2FA has been removed.
+
+TOTP protects login against password-only compromise. Store the shown TOTP secret safely when enabling 2FA.
+
+Important: master account TOTP metadata is authentication metadata. It is not the same as client-side encrypted saved-entry data.
+
+## Entry-level MFA/TOTP
+
+Password-Manager can also store MFA/TOTP setup data for individual saved accounts.
+
+Example: storing the TOTP secret for a GitHub account saved inside Password-Manager.
+
+This entry-level MFA/TOTP data is part of the saved entry and is handled with the entry data in the browser.
+
+## Frontend integrity and deployment
+
+Older versions documented a client-side source-file integrity check using separate check files.
+
+v11.08 instead separates static frontend and backend deployment. The security goal is to serve the frontend JavaScript from a highly trusted static source that an attacker cannot modify, even if the backend server is compromised.
+
+Recommended practices:
+
+- deploy the frontend to a locked-down static host
+- protect the static-hosting account with strong password and 2FA
+- deploy only release code
+- avoid unreviewed plugins
+- use HTTPS
+- do not add wildcard CORS headers
+
+## CORS and sessions
+
+The backend should accept browser requests only from the configured frontend origin.
+
+Do not configure:
+
+```text
+Access-Control-Allow-Origin: *
+```
+
+The frontend/backend split also means frontend code should not rely on backend-domain cookies alone. Current frontend code sends session information through the configured API flow.
+
+## Backup and recovery
+
+Backup generation happens in the browser.
+
+Recovery also happens in the browser and does not require backend configuration.
+
+A backup can be recovered with:
+
+- the backup file
+- the login password that was active when the backup was generated
+- a compatible recovery page
+
+CSV and RAW exports from recovery should be treated as sensitive plaintext-equivalent data.
+
+## Safety summary
+
+Password-Manager helps protect saved passwords from a passive database leak because saved entries are encrypted client-side.
+
+It does not protect against every possible compromise. Important risks include:
+
+- malicious frontend JavaScript
+- compromised static frontend hosting account
+- compromised browser or device
+- weak login password
+- weak PIN on a trusted device
+- leaked CSV or RAW export
+- leaked recovery backup plus leaked login password
+
+Use strong passwords, trusted frontend hosting, HTTPS, TOTP 2FA, safe backups, and careful device hygiene.
