@@ -1,6 +1,6 @@
 # Installation
 
-This guide is for a new installation of Password-Manager v11.08 or later.
+This guide is for a new installation of Password-Manager v11.09 or later.
 
 For an existing installation, read [Upgrade Password Manager](Upgrade-Password-Manager) before replacing files.
 
@@ -14,9 +14,12 @@ Backend:
 - HTTPS
 - A web server such as Apache, Nginx, or IIS.
 
+v11.09 also supports serverless deployment (e.g. Alibaba Clould Function Compute). `start.sh`, `nginx.conf` is provided for an easier deployment.
+
 Frontend:
 
 - Any trusted static web host that can serve HTML, CSS, and JavaScript over HTTPS. I recommend CloudFlare Pages or GitHub Pages
+- Please send headers according to `_headers` to ensure safety (especially to avoid script injection from a compromised backend).
 
 Recommended production setup:
 
